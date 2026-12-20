@@ -55,3 +55,39 @@ def pad(message):
     for i in range(7, -1, -1):           
         padded.append((bit_length >> (8 * i)) & 0xFF)  
     return bytes(padded)
+
+def message_schedule(block):
+    w = []
+    for i in range(16):                   
+        j = i * 4                          
+        word = (block[j] << 24) | (block[j + 1] << 16) | (block[j + 2] << 8) | block[j + 3]
+        w.append(word)                     
+    for t in range(16, 64):                
+        word = (small_sigma1(w[t - 2]) + w[t - 7] + small_sigma0(w[t - 15]) + w[t - 16]) & mask
+        w.append(word)
+    return w
+
+def compress(state, block):
+    w = message_schedule(block)
+    a, b, c, d, e, f, g, h = state         
+    for t in range(64):
+        t1 = (h + big_sigma1(e) + ch(e, f, g) + K[t] + w[t]) & mask
+        t2 = (big_sigma0(a) + maj(a, b, c)) & mask
+        h = g
+        g = f
+        f = e
+        e = (d + t1) & mask
+        d = c
+        c = b
+        b = a
+        a = (t1 + t2) & mask
+    return [
+        (state[0] + a) & mask,
+        (state[1] + b) & mask,
+        (state[2] + c) & mask,
+        (state[3] + d) & mask,
+        (state[4] + e) & mask,
+        (state[5] + f) & mask,
+        (state[6] + g) & mask,
+        (state[7] + h) & mask,
+    ]
