@@ -29,3 +29,13 @@ def rotr(x,n):
 
 def small_sigma0(x):
     return rotr(x, 7) ^ rotr(x, 18) ^ (x >> 3)
+
+def small_sigma1(x):
+    return rotr(x, 17) ^ rotr(x, 19) ^ (x >> 10)
+
+def big_sigma0(a):
+    return rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)
+
+
+def big_sigma1(e):
+    return rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)
