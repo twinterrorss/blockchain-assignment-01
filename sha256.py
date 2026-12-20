@@ -42,3 +42,16 @@ def big_sigma1(e):
 
 def ch(e, f, g):
     return ((e & f) ^ ((~e & mask) & g)) & mask
+
+def maj(a, b, c):
+    return (a & b) ^ (a & c) ^ (b & c)
+
+def pad(message):
+    bit_length = len(message) * 8          
+    padded = bytearray(message)            
+    padded.append(0x80)                   
+    while len(padded) % 64 != 56:         
+        padded.append(0x00)               
+    for i in range(7, -1, -1):           
+        padded.append((bit_length >> (8 * i)) & 0xFF)  
+    return bytes(padded)
