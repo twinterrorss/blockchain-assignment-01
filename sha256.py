@@ -39,3 +39,6 @@ def big_sigma0(a):
 
 def big_sigma1(e):
     return rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)
+
+def ch(e, f, g):
+    return ((e & f) ^ ((~e & mask) & g)) & mask
