@@ -39,14 +39,12 @@ def mod_inverse(a, modulus):
 
 
 def is_prime(n):
-    """Miller-Rabin check."""
     if n < 2:
         return False
     for prime in SMALL_PRIMES:
         if n % prime == 0:
             return n == prime
 
-    # n - 1 = d * 2^r, where d is odd
     d = n - 1
     r = 0
     while d % 2 == 0:
@@ -70,14 +68,12 @@ def is_prime(n):
 def generate_prime(bits):
     while True:
         number = random.getrandbits(bits)
-        # two highest bits: p * q has exactly KEY_BITS bits; lowest bit: odd
         number |= (1 << (bits - 1)) | (1 << (bits - 2)) | 1
         if is_prime(number):
             return number
 
 
 def generate_keys():
-    """Return (public_key, private_key) = ((n, e), (n, d))."""
     while True:
         p = generate_prime(KEY_BITS // 2)
         q = generate_prime(KEY_BITS // 2)
@@ -100,9 +96,7 @@ def private_operation(number, private_key):
 
 
 def encrypt(message, public_key):
-    """Encrypt a text. Returns a list of numbers, one for every part."""
     data = message.encode("utf-8")
-    # one byte is kept for the marker 0x01, which saves leading zero bytes
     size = (public_key[0].bit_length() - 1) // 8 - 1
     if size < 1:
         raise ValueError("The key is too small for text")
@@ -119,7 +113,6 @@ def decrypt(ciphertext, private_key):
         number = private_operation(number, private_key)
         part = number.to_bytes((number.bit_length() + 7) // 8, "big")
         data += part[1:]
-    # a wrong key gives random bytes, which are often not a correct text
     return data.decode("utf-8", errors="replace")
 
 
