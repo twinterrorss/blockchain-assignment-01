@@ -1,3 +1,6 @@
 __pycache__/
 .pytest_cache/
 chain.json
+chain2.json
+wallet*.json
+attack_*.json
