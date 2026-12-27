@@ -71,7 +71,6 @@ def test_rule_3_input_of_another_account(state):
 
 
 def test_rule_4_wrong_signature(state):
-    # Bob says that he is Alice, but signs with his own key
     tx = new_transaction("transfer", [coin_of(state, ALICE)], [new_output(BOB, 100)],
                          SAMPLE_NOTE, ALICE, BOB_KEY)
     assert check_transaction(tx, state) == "the signature is wrong"
@@ -121,7 +120,6 @@ def test_rule_8_last_unstake(state):
     apply_transaction(make_stake(state, [], BOB, BOB_KEY, 50), state)
     assert balance(state, BOB) == (50, 50)
     assert check_transaction(unstake, state) is None
-    # two waiting unstakes together would also leave nothing
     bob_unstake = make_unstake(state, [unstake], BOB, BOB_KEY)
     assert "no locked coins" in check_transaction(bob_unstake, state, [unstake])
     apply_transaction(unstake, state)

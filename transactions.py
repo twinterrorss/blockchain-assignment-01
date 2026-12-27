@@ -10,7 +10,6 @@ REWARD = 10
 GENESIS_STAKE = 50
 MAX_NOTE = 100
 
-# This module was generated with an AI tool, so sample transfers carry this note.
 SAMPLE_NOTE = "sample"
 
 PROGRAM_TYPES = ["genesis", "faucet", "reward"]
@@ -21,10 +20,8 @@ INPUT_FIELDS = {"tx_id", "output", "sender", "signature"}
 OUTPUT_FIELDS = {"address", "amount", "locked"}
 
 
-# --- addresses ---
 
 def key_to_address(public_key):
-    """The address is the full public key: e and n written in hex."""
     n, e = public_key
     return f"{e:x}:{n:x}"
 
@@ -45,10 +42,8 @@ def is_address(address):
         return False
 
 
-# --- creating transactions ---
 
 def signing_text(tx):
-    """All fields without the id and the signatures. The id and the signature use this text."""
     inputs = [[i["tx_id"], i["output"], i["sender"]] for i in tx["inputs"]]
     outputs = [[o["address"], o["amount"], o["locked"]] for o in tx["outputs"]]
     return json.dumps([tx["type"], inputs, outputs, tx["note"], tx["timestamp"]])
@@ -63,7 +58,6 @@ def new_output(address, amount, locked=False):
 
 
 def new_transaction(tx_type, coins, outputs, note, sender=None, private_key=None):
-    """coins is a list of (transaction id, output number)."""
     tx = {
         "id": "",
         "type": tx_type,
@@ -92,19 +86,15 @@ def genesis_transaction(address, name):
 
 
 def faucet_transaction(address, name):
-    # the note keeps the account name, so every client can show it
     return new_transaction("faucet", [], [new_output(address, FAUCET)], name)
 
 
 def reward_transaction(address, block_index):
-    # the block number makes every reward id different
     return new_transaction("reward", [], [new_output(address, REWARD)], f"block {block_index}")
 
 
-# --- UTXO set ---
 
 def new_state():
-    """utxo: (transaction id, output number) -> output; names: address -> account name."""
     return {"utxo": {}, "names": {}, "tx_ids": set()}
 
 
@@ -134,7 +124,6 @@ def locked_total(utxo):
     return sum(output["amount"] for output in utxo.values() if output["locked"])
 
 
-# --- checking transactions ---
 
 def has_correct_format(tx):
     if not isinstance(tx, dict) or set(tx) != TX_FIELDS:
@@ -159,7 +148,6 @@ def has_correct_format(tx):
 
 
 def check_transaction(tx, state, waiting=()):
-    """Return the reason why the transaction is rejected, or None if it is correct."""
     if not has_correct_format(tx):
         return "wrong transaction format"
     if tx["id"] != transaction_id(tx):

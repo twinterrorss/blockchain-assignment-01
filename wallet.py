@@ -4,11 +4,9 @@ import os
 from asymmetric import generate_keys
 from transactions import key_to_address, new_output, new_transaction, used_coins
 
-# The wallet file keeps private keys. It is never committed and never shared.
 
 
 def load_wallet(filename):
-    """Return a dictionary: address -> private key."""
     if not os.path.exists(filename):
         return {}
     with open(filename, encoding="utf-8") as f:
@@ -26,7 +24,6 @@ def save_wallet(filename, wallet):
 
 
 def create_account(filename):
-    """Generate a key pair, save the private key and return the address."""
     public_key, private_key = generate_keys()
     address = key_to_address(public_key)
     wallet = load_wallet(filename)
@@ -40,10 +37,8 @@ def short_name(address, names):
     return f"{names.get(address, 'unknown')} ({n[:4]}…{n[-4:]})"
 
 
-# --- coins of one account ---
 
 def balance(state, address):
-    """Available and locked coins: the sums of the unspent outputs of this address."""
     available = 0
     locked = 0
     for output in state["utxo"].values():
@@ -63,7 +58,6 @@ def my_coins(state, address, waiting, locked=False):
 
 
 def choose_coins(state, address, amount, waiting):
-    """Take unspent outputs until there is enough. Return the outputs and their sum."""
     coins = []
     total = 0
     for coin in my_coins(state, address, waiting):
@@ -80,7 +74,6 @@ def choose_coins(state, address, amount, waiting):
     return coins, total
 
 
-# --- transactions signed by the wallet ---
 
 def make_payment(tx_type, state, waiting, sender, private_key, receiver, amount, note):
     coins, total = choose_coins(state, sender, amount, waiting)
@@ -99,7 +92,6 @@ def make_stake(state, waiting, sender, private_key, amount):
 
 
 def make_unstake(state, waiting, sender, private_key):
-    """Unlock all locked outputs of the sender."""
     coins = my_coins(state, sender, waiting, locked=True)
     if len(coins) == 0:
         raise ValueError("this account has no locked coins to unlock")

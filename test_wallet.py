@@ -12,7 +12,6 @@ def test_account_is_saved_in_wallet(tmp_path):
     wallet = load_wallet(filename)
     assert alice != bob
     assert list(wallet) == [alice, bob]
-    # the address is the public key of the saved private key
     assert verify("test", sign("test", wallet[alice]), address_to_key(alice))
     assert not verify("test", sign("test", wallet[alice]), address_to_key(bob))
 
